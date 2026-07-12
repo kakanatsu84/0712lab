@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日進步表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF1F6; --paper:#FFFFFF; --ink:#1A2230; --slate:#33526E;
+    --green:#2F8A63; --green-soft:#E4F1EA; --amber:#D68A1E;
+    --muted:#7B8598; --line:#E4E8EF; --line-strong:#D3DAE4;
+    --violet:#5B57A6; --rust:#B4652C;
+    --shadow:0 1px 2px rgba(26,34,48,.04),0 6px 20px rgba(26,34,48,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,sans-serif;
+    line-height:1.55;padding:18px 14px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+
+  /* ---------- Hero / progress ---------- */
+  .hero{
+    background:var(--paper);border-radius:20px;padding:22px 20px 20px;
+    box-shadow:var(--shadow);margin-bottom:16px;position:relative;overflow:hidden;
+  }
+  .hero h1{
+    font-family:"Space Grotesk","Noto Sans TC",sans-serif;
+    font-size:20px;font-weight:700;margin:0 0 2px;letter-spacing:-.01em;
+  }
+  .hero .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+  .stats{display:flex;gap:10px;margin-bottom:16px}
+  .stat{flex:1;background:var(--bg);border-radius:14px;padding:12px 12px 11px;text-align:center}
+  .stat .num{
+    font-family:"Space Grotesk",sans-serif;font-weight:700;
+    font-size:26px;line-height:1;color:var(--slate);
+  }
+  .stat.streak .num{color:var(--amber)}
+  .stat .lab{font-size:11px;color:var(--muted);margin-top:5px;letter-spacing:.02em}
+  .bar-wrap{margin-top:2px}
+  .bar-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+  .bar-top b{color:var(--ink);font-weight:700;font-family:"Space Grotesk",sans-serif}
+  .bar{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+  .bar-fill{
+    height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--slate),var(--green));
+    transition:width .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .quote{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
+  .quote b{color:var(--slate);font-weight:500}
+
+  /* ---------- Week ---------- */
+  .week{margin-bottom:12px;border-radius:18px;overflow:hidden;background:var(--paper);box-shadow:var(--shadow)}
+  .week-head{
+    display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer;user-select:none;
+  }
+  .week-idx{
+    font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:13px;
+    color:var(--slate);background:var(--bg);border-radius:9px;padding:5px 9px;flex-shrink:0;
+  }
+  .week-title{flex:1;min-width:0}
+  .week-title .t{font-weight:700;font-size:15px;letter-spacing:-.01em}
+  .week-title .d{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .week-prog{font-size:12px;color:var(--muted);font-family:"Space Grotesk",sans-serif;flex-shrink:0}
+  .week-prog b{color:var(--green);font-weight:700}
+  .chev{width:18px;height:18px;flex-shrink:0;transition:transform .25s;color:var(--muted)}
+  .week.open .chev{transform:rotate(180deg)}
+  .days{display:none;padding:0 12px 10px}
+  .week.open .days{display:block}
+
+  /* ---------- Day ---------- */
+  .day{border-top:1px solid var(--line);padding:14px 6px 15px}
+  .day:first-child{border-top:none}
+  .day-top{display:flex;align-items:flex-start;gap:12px}
+  .tag{
+    font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:8px;flex-shrink:0;
+    letter-spacing:.02em;white-space:nowrap;
+  }
+  .tag.cloud{background:#E7EEF5;color:var(--slate)}
+  .tag.ai{background:#ECEBF6;color:var(--violet)}
+  .tag.debug{background:#F5EAE0;color:var(--rust)}
+  .tag.build{background:var(--green-soft);color:var(--green)}
+  .tag.rest{background:var(--bg);color:var(--muted)}
+  .day-meta{flex:1;min-width:0}
+  .day-name{font-size:11.5px;color:var(--muted);font-weight:500;margin-bottom:3px}
+  /* main checkbox row */
+  .check-row{display:flex;align-items:flex-start;gap:11px;cursor:pointer;user-select:none}
+  .box{
+    width:22px;height:22px;border-radius:7px;border:2px solid var(--line-strong);
+    flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;
+    transition:all .18s;background:var(--paper);
+  }
+  .box svg{width:13px;height:13px;color:#fff;opacity:0;transform:scale(.5);transition:all .18s}
+  .check-row.done .box{background:var(--green);border-color:var(--green)}
+  .check-row.done .box svg{opacity:1;transform:scale(1)}
+  .task{font-size:14px;line-height:1.5;transition:color .18s}
+  .check-row.done .task{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+
+  /* sub habit + journal */
+  .day-extra{margin-top:11px;margin-left:0;padding-left:0}
+  .mini{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;margin-bottom:9px}
+  .mini .mbox{
+    width:18px;height:18px;border-radius:6px;border:2px solid var(--line-strong);
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .18s;background:var(--paper);
+  }
+  .mini .mbox svg{width:10px;height:10px;color:#fff;opacity:0;transition:opacity .18s}
+  .mini.done .mbox{background:var(--amber);border-color:var(--amber)}
+  .mini.done .mbox svg{opacity:1}
+  .mini span{font-size:12.5px;color:var(--muted)}
+  .mini.done span{color:var(--ink)}
+  .jrnl{position:relative}
+  .jrnl label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+  .jrnl input{
+    width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;
+    padding:9px 11px;font-size:13px;font-family:inherit;color:var(--ink);outline:none;transition:border .18s;
+  }
+  .jrnl input:focus{border-color:var(--slate)}
+  .jrnl input::placeholder{color:#AEB6C2}
+  .jrnl input.filled{background:var(--green-soft);border-color:transparent}
+
+  /* footer */
+  .foot{display:flex;justify-content:center;margin-top:18px}
+  .reset{
+    background:none;border:1px solid var(--line-strong);color:var(--muted);
+    font-family:inherit;font-size:12.5px;padding:9px 18px;border-radius:99px;cursor:pointer;transition:all .18s;
+  }
+  .reset:active{background:var(--paper)}
+  .save-pill{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:20px;
+    background:var(--ink);color:#fff;font-size:12px;padding:8px 16px;border-radius:99px;
+    opacity:0;transition:all .3s;pointer-events:none;z-index:20;
+  }
+  .save-pill.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .loading{text-align:center;color:var(--muted);font-size:13px;padding:40px}
+
+  :focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="loading">載入你的進度中…</div>
+</div>
+<div class="save-pill" id="savePill">已儲存 ✓</div>
+
+<script>
+const DATA = [
+  { theme:"打地基", desc:"先把最底層的東西摸熟", days:[
+    { cat:"cloud", name:"週一 · 雲端基礎", task:"練 10 個 Linux 常用指令：cd / ls / pwd / cat / mkdir / rm / mv / cp / less / man" },
+    { cat:"ai",    name:"週二 · AI 應用",  task:"學 prompt 三要素（角色＋任務＋輸出格式），寫一個能用在工作上的 prompt" },
+    { cat:"build", name:"週三 · 雲端動手", task:"註冊 AWS 免費層帳號，登入 Console 到處逛一圈熟悉介面" },
+    { cat:"ai",    name:"週四 · AI 概念",  task:"看一支 5 分鐘影片，搞懂「LLM 是什麼、token 是什麼」" },
+    { cat:"debug", name:"週五 · 除錯力",   task:"學 grep，練習在一個文字檔裡搜尋關鍵字" },
+    { cat:"build", name:"週六 · 整合實作", task:"跟著教學開一台 EC2（免費層 t2.micro），確認它有跑起來" },
+    { cat:"rest",  name:"週日 · 複習",     task:"翻一遍本週筆記，把這週的雲端英文單字念熟" },
+  ]},
+  { theme:"連得上、看得懂", desc:"能連進機器、看懂它在說什麼", days:[
+    { cat:"cloud", name:"週一 · 雲端基礎", task:"搞懂 IP／Port／DNS 三個名詞各是什麼、各自負責什麼" },
+    { cat:"ai",    name:"週二 · AI 應用",  task:"學「貼錯誤訊息＋上下文」讓 AI 幫你 debug 的正確問法" },
+    { cat:"build", name:"週三 · 雲端動手", task:"用 SSH 從自己的電腦連進上週開的那台伺服器" },
+    { cat:"ai",    name:"週四 · AI 概念",  task:"搞懂 embedding／向量是什麼（用「意思相近＝距離相近」來理解）" },
+    { cat:"debug", name:"週五 · 除錯力",   task:"學看 log：時間戳、error 等級、怎麼定位到出錯那一行" },
+    { cat:"build", name:"週六 · 整合實作", task:"在伺服器上裝好 nginx，用瀏覽器打開它的預設頁" },
+    { cat:"rest",  name:"週日 · 休息／筆記", task:"喘口氣，或整理這週的筆記，寫下一個還沒懂的問題" },
+  ]},
+  { theme:"動手串起來", desc:"把服務真的串成一條線", days:[
+    { cat:"cloud", name:"週一 · 雲端基礎", task:"認識雲三大類服務：運算、儲存、資料庫，各舉一個實際例子" },
+    { cat:"ai",    name:"週二 · AI 應用",  task:"用 curl 或 Python 呼叫一個公開 API，成功拿到回傳資料" },
+    { cat:"build", name:"週三 · 雲端動手", task:"建一個 S3 bucket，上傳一個檔案、再把它下載下來" },
+    { cat:"ai",    name:"週四 · AI 概念",  task:"搞懂 RAG 是什麼、為什麼 LLM 常常需要它" },
+    { cat:"debug", name:"週五 · 除錯力",   task:"練「二分法」：把問題範圍一半一半地縮小、定位" },
+    { cat:"build", name:"週六 · 整合實作", task:"寫個小腳本，把一個檔案存進 S3、再讀出來印出內容" },
+    { cat:"rest",  name:"週日 · 休息／筆記", task:"回顧這週最有成就感的一件事，記下來" },
+  ]},
+  { theme:"整合與收尾", desc:"把一個月的東西收成一個成果", days:[
+    { cat:"cloud", name:"週一 · 雲端基礎", task:"搞懂 IAM 是什麼：使用者、權限、角色的基本關係" },
+    { cat:"ai",    name:"週二 · AI 應用",  task:"用 AI 幫你寫一個自動化小腳本（例如自動整理檔案）" },
+    { cat:"build", name:"週三 · 雲端動手", task:"看懂免費層界線與帳單頁，設一個預算警示避免爆錢" },
+    { cat:"ai",    name:"週四 · AI 概念",  task:"搞懂 function calling／AI agent 大概怎麼運作" },
+    { cat:"debug", name:"週五 · 除錯力",   task:"練「最小重現」：把 bug 縮到最小、最乾淨的可重現例子" },
+    { cat:"build", name:"週六 · 整合實作", task:"做個小專案：寫一個腳本＋部署到雲端，讓它真的跑起來" },
+    { cat:"rest",  name:"週日 · 回顧",     task:"寫下這一個月最大的三個收穫，看看自己走了多遠" },
+  ]},
+];
+
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const KEY = 'study-tracker-v1';
+let state = { checks:{}, mini:{}, journal:{} };
+let saveTimer=null, pillTimer=null;
+
+async function load(){
+  try{
+    const r = await window.storage.get(KEY);
+    if(r && r.value){ state = Object.assign({checks:{},mini:{},journal:{}}, JSON.parse(r.value)); }
+  }catch(e){ /* first run: no key yet */ }
+  render();
+}
+async function save(){
+  try{ await window.storage.set(KEY, JSON.stringify(state)); showPill(); }
+  catch(e){ console.error('save failed', e); }
+}
+function queueSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(save, 400); }
+function showPill(){
+  const p=document.getElementById('savePill'); p.classList.add('show');
+  clearTimeout(pillTimer); pillTimer=setTimeout(()=>p.classList.remove('show'),1100);
+}
+
+function totalDone(){ return Object.values(state.checks).filter(Boolean).length; }
+function streak(){
+  // longest run of completed main tasks reading days in order
+  let best=0,cur=0;
+  DATA.forEach((w,wi)=>w.days.forEach((d,di)=>{
+    if(state.checks['w'+wi+'d'+di]){cur++;best=Math.max(best,cur);}else{cur=0;}
+  }));
+  return best;
+}
+
+function render(){
+  const app=document.getElementById('app');
+  const done=totalDone(), pct=Math.round(done/28*100);
+  let html = `
+  <div class="hero">
+    <h1>每日進步表</h1>
+    <div class="sub">每天 30 分鐘 · 一天一件事 · 四週養成節奏</div>
+    <div class="stats">
+      <div class="stat"><div class="num">${done}</div><div class="lab">已完成天數</div></div>
+      <div class="stat streak"><div class="num">${streak()}</div><div class="lab">最長連續天數</div></div>
+      <div class="stat"><div class="num">${28-done}</div><div class="lab">還剩幾天</div></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-top"><span>四週進度</span><span><b>${pct}%</b></span></div>
+      <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="quote">排查慢不是笨，是還沒練到。<b>每天結束前，在下方寫一句「今天我學到」</b>——進步就是這樣一句一句被看見的。</div>
+  </div>`;
+
+  DATA.forEach((w,wi)=>{
+    let wd=0; w.days.forEach((_,di)=>{ if(state.checks['w'+wi+'d'+di]) wd++; });
+    const open = wi===0 ? 'open':'';
+    html += `<div class="week ${open}" data-w="${wi}">
+      <div class="week-head" onclick="toggle(${wi})">
+        <span class="week-idx">W${wi+1}</span>
+        <div class="week-title"><div class="t">${w.theme}</div><div class="d">${w.desc}</div></div>
+        <span class="week-prog"><b>${wd}</b>/7</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="days">`;
+    w.days.forEach((d,di)=>{
+      const id='w'+wi+'d'+di;
+      const dn=state.checks[id]?'done':'';
+      const mn=state.mini[id]?'done':'';
+      const jv=(state.journal[id]||'');
+      const jf=jv?'filled':'';
+      html += `<div class="day">
+        <div class="day-top">
+          <span class="tag ${d.cat}">${tagText(d.cat)}</span>
+          <div class="day-meta">
+            <div class="day-name">${d.name}</div>
+            <div class="check-row ${dn}" onclick="toggleCheck('${id}')">
+              <span class="box">${CHECK}</span>
+              <span class="task">${d.task}</span>
+            </div>
+            <div class="day-extra">
+              <div class="mini ${mn}" onclick="toggleMini('${id}')">
+                <span class="mbox">${CHECK}</span><span>記 3 個今天遇到的英文單字</span>
+              </div>
+              <div class="jrnl">
+                <label>今天我學到…</label>
+                <input type="text" value="${escapeAttr(jv)}" class="${jf}" placeholder="寫一句就好" data-id="${id}" oninput="onJournal(this)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  html += `<div class="foot"><button class="reset" onclick="resetAll()">清除所有進度重新開始</button></div>`;
+  app.innerHTML = html;
+}
+
+function tagText(c){return {cloud:'雲端',ai:'AI',debug:'除錯',build:'實作',rest:'休息'}[c]||c;}
+function escapeAttr(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+
+function toggle(wi){ document.querySelector('.week[data-w="'+wi+'"]').classList.toggle('open'); }
+
+function toggleCheck(id){
+  state.checks[id]=!state.checks[id]; queueSave();
+  // update just hero + this row without full re-render jump
+  const row=event.currentTarget; row.classList.toggle('done',state.checks[id]);
+  updateHero(); updateWeekProg(id);
+}
+function toggleMini(id){
+  state.mini[id]=!state.mini[id]; queueSave();
+  event.currentTarget.classList.toggle('done',state.mini[id]);
+}
+function onJournal(el){
+  state.journal[el.dataset.id]=el.value; el.classList.toggle('filled',!!el.value.trim()); queueSave();
+}
+function updateHero(){
+  const done=totalDone(), pct=Math.round(done/28*100);
+  const nums=document.querySelectorAll('.hero .stat .num');
+  if(nums[0])nums[0].textContent=done;
+  if(nums[1])nums[1].textContent=streak();
+  if(nums[2])nums[2].textContent=28-done;
+  const bt=document.querySelector('.bar-top b'); if(bt)bt.textContent=pct+'%';
+  const bf=document.querySelector('.bar-fill'); if(bf)bf.style.width=pct+'%';
+}
+function updateWeekProg(id){
+  const wi=parseInt(id.match(/w(\d+)d/)[1]);
+  let wd=0; DATA[wi].days.forEach((_,di)=>{ if(state.checks['w'+wi+'d'+di]) wd++; });
+  const el=document.querySelector('.week[data-w="'+wi+'"] .week-prog b'); if(el)el.textContent=wd;
+}
+async function resetAll(){
+  if(!confirm('確定要清除全部勾選和筆記嗎？這個動作沒辦法復原。')) return;
+  state={checks:{},mini:{},journal:{}};
+  try{ await window.storage.delete(KEY); }catch(e){}
+  render();
+}
+load();
+</script>
+</body>
+</html>
