@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中華健言社 100 期會外會｜活動報名</title>
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:"Microsoft JhengHei","PingFang TC",sans-serif;
+    }
+
+    body{
+        background:#fff7f0;
+        color:#333;
+        padding:20px;
+    }
+
+    .container{
+        max-width:500px;
+        margin:0 auto;
+        background:#fff;
+        border-radius:20px;
+        overflow:hidden;
+        box-shadow:0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .header{
+        background:linear-gradient(135deg,#ff9f43,#ff7b00);
+        color:#fff;
+        padding:30px 25px;
+        text-align:center;
+    }
+
+    .header h1{
+        font-size:28px;
+        margin-bottom:10px;
+    }
+
+    .header p{
+        font-size:15px;
+        line-height:1.8;
+    }
+
+    .content{
+        padding:25px;
+    }
+
+    .info{
+        background:#fff7f0;
+        border-radius:15px;
+        padding:18px;
+        margin-bottom:25px;
+        line-height:1.9;
+    }
+
+    .info strong{
+        color:#ff7b00;
+    }
+
+    .form-group{
+        margin-bottom:18px;
+    }
+
+    label{
+        display:block;
+        margin-bottom:8px;
+        font-weight:600;
+        color:#555;
+    }
+
+    input,
+    select{
+        width:100%;
+        padding:14px;
+        border:1px solid #ddd;
+        border-radius:12px;
+        font-size:16px;
+        outline:none;
+        transition:.3s;
+    }
+
+    input:focus,
+    select:focus{
+        border-color:#ff9f43;
+        box-shadow:0 0 0 3px rgba(255,159,67,0.2);
+    }
+
+    .note{
+        font-size:13px;
+        color:#888;
+        margin-top:6px;
+    }
+
+    .radio-group{
+        display:flex;
+        gap:20px;
+        flex-wrap:wrap;
+        margin-top:10px;
+    }
+
+    .radio-item{
+        display:flex;
+        align-items:center;
+        gap:8px;
+    }
+
+    .radio-item input{
+        width:auto;
+    }
+
+    .btn{
+        width:100%;
+        background:#ff7b00;
+        color:#fff;
+        border:none;
+        padding:16px;
+        border-radius:14px;
+        font-size:18px;
+        font-weight:bold;
+        cursor:pointer;
+        margin-top:10px;
+        transition:.3s;
+    }
+
+    .btn:hover{
+        background:#e96e00;
+    }
+
+    @media (max-width:480px){
+        .header h1{
+            font-size:24px;
+        }
+
+        .content{
+            padding:20px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>中華健言社 100 期會外會</h1>
+        <p>活動報名表</p>
+    </div>
+
+    <div class="content">
+        <div class="info">
+            <div><strong>日期：</strong>2026/10/10（六）09:00－16:00</div>
+            <div><strong>地點：</strong>新城風糖休閒園區</div>
+            <div><strong>費用：</strong>會員 550 元／非會員 700 元（含保險）</div>
+        </div>
+
+        <form>
+            <div class="form-group">
+                <label for="name">姓名</label>
+                <input type="text" id="name" placeholder="請輸入姓名" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">手機</label>
+                <input type="tel" id="phone" placeholder="請輸入手機號碼" required>
+            </div>
+
+            <div class="form-group">
+                <label for="idno">身分證字號</label>
+                <input type="text" id="idno" placeholder="請輸入身分證字號" required>
+                <div class="note">※ 僅供保險投保使用</div>
+            </div>
+
+            <div class="form-group">
+                <label for="club">所屬社團</label>
+                <select id="club" required>
+                    <option value="">請選擇社團</option>
+                    <option>諍言社</option>
+                    <option>三重社</option>
+                    <option>三峽社</option>
+                    <option>鶯歌社</option>
+                    <option>竹北社</option>
+                    <option>新竹社</option>
+                    <option>中壢社</option>
+                    <option>湖口社</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>餐點</label>
+                <div class="radio-group">
+                    <label class="radio-item">
+                        <input type="radio" name="meal" value="葷食" checked>
+                        葷食
+                    </label>
+
+                    <label class="radio-item">
+                        <input type="radio" name="meal" value="素食">
+                        素食
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn">立即報名</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
